@@ -1,0 +1,42 @@
+from collections import defaultdict
+class Solution:
+    def validArrangement(self, pairs: list[list[int]]) -> list[list[int]]:
+        
+        #hierholzer algo
+
+        #adjencency list +indegree + outdegree
+        adjl=defaultdict(list)
+        inb={}
+        outb={}
+        for pair in pairs:
+            adjl[pair[0]].append(pair[1])
+            inb[pair[1]] = inb.get(pair[1], 0) +1
+            outb[pair[0]] = outb.get(pair[0], 0) +1
+        
+        #starting node
+        st=pairs[0][0]
+        for key in adjl:
+            if (outb[key] - inb.get(key,0)) == 1:
+                st=key
+                break
+        
+        #dfs
+        eulerian=[]
+        stk=[st]
+
+        while len(stk) !=0:
+            curr= stk[-1]
+            if adjl[curr]:
+                nbr=adjl[curr].pop()
+                
+                stk.append(nbr)
+            else:
+                eulerian.append(curr)
+                stk.pop()
+        
+        res=[]
+        for node in range(len(eulerian)-1,0,-1):
+            res.append([eulerian[node], eulerian[node-1]])
+        
+        return res
+
